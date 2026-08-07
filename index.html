@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>栄養ラベルマクロ解析ツール</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+<div class="max-w-lg mx-auto px-4 py-6">
+  <h1 class="text-2xl font-bold text-center text-teal-700 mb-1">栄養ラベルマクロ解析ツール</h1>
+  <p class="text-center text-gray-500 text-sm mb-6">PFCバランスをリアルタイム分析・目標と比較</p>
+
+  <!-- タブ -->
+  <div class="flex gap-1 mb-4" role="tablist">
+    <button onclick="showTab('input')" id="tab-input" class="flex-1 py-2 text-sm font-semibold rounded-lg bg-teal-600 text-white transition" role="tab" aria-selected="true" aria-label="栄養入力タブ">栄養入力</button>
+    <button onclick="showTab('compare')" id="tab-compare" class="flex-1 py-2 text-sm font-semibold rounded-lg bg-gray-200 text-gray-700 transition" role="tab" aria-selected="false" aria-label="食品比較タブ">食品比較</button>
+    <button onclick="showTab('favorites')" id="tab-favorites" class="flex-1 py-2 text-sm font-semibold rounded-lg bg-gray-200 text-gray-700 transition" role="tab" aria-selected="false" aria-label="お気に入りタブ">お気に入り</button>
+  </div>
+
+  <!-- 入力タブ -->
+  <div id="tab-content-input">
+    <!-- 目標設定 -->
+    <div class="bg-white rounded-xl shadow p-4 mb-4">
+      <h2 class="font-semibold text-gray-700 mb-3">1日の目標設定</h2>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="goal-cal" class="block text-xs text-gray-500 mb-1">目標カロリー (kcal)</label>
+          <input id="goal-cal" type="number" value="2000" min="0" class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400" oninput="updateChart()" aria-label="目標カロリー">
+        </div>
+        <div>
+          <label for="goal-protein" class="block text-xs text-gray-500 mb-1">タンパク質目標 (g)</label>
+          <input id="goal-protein" type="number" value="60" min="0" class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400" oninput="updateChart()" aria-label="タンパク質目標">
+        </div>
+        <div>
+          <label for="goal-fat" class="block text-xs text-gray-500 mb-1">脂質目標 (g)</label>
+          <input id="goal-fat" type="number" value="65" min="0" class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400" oninput="updateChart()" aria-label="脂質目標">
+        </div>
+        <div>
+          <label for="goal-carb" class="block text-xs text-gray-500 mb-1">炭水化物目標 (g)</label>
+          <input id="goal-carb" type="number" value="250" min="0" class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400" oninput="updateChart()" aria-label="炭水化物目標">
+        </div>
+      </div>
+    </div>
+
+    <!-- 食品入力 -->
+    <div class="bg-white rounded-xl shadow p-4 mb-4">
+      <h2 class="font-semibold text-gray-700 mb-3">食品を追加</h2>
+      <div class="space-y-2">
+        <div>
+          <label for="food-name" class="block text-xs text-gray-500 mb-1">食品名</label>
+          <input id="food-name" type="text" placeholder="例: おにぎり（鮭）" class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400" aria-label="食品名">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="food-cal" class="block text-xs text-gray-500 mb-1">カロリー (kcal)</label>
+            <input id="food-cal" type="number" min="0" placeholder="180" class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400" aria-label="カロリー">
+          </div>
+          <div>
+            <label for="food-serving" class="block text-xs text-gray-500 mb-1">量 (g)</label>
+            <input id="food-serving" type="number" min="0" placeholder="100" class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400" aria-label="量">
+          </div>
+          <div>
+            <label for="food-protein" class="block text-xs text-gray-500 mb-1">タンパク質 (g)</label>
+            <input id="food-protein" type="number" min="0" step="0.1" placeholder="5" class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400" aria-label="タンパク質">
+          </div>
+          <div>
+            <label for="food-fat" class="block text-xs text-gray-500 mb-1">脂質 (g)</label>
+            <input id="food-fat" type="number" min="0" step="0.1" placeholder="2" class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400" aria-label="脂質">
+          </div>
+          <div>
+            <label for="food-carb" class="block text-xs text-gray-500 mb-1">炭水化物 (g)</label>
+            <input id="food-carb" type="number" min="0" step="0.1" placeholder="38" class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400" aria-label="炭水化物">
+          </div>
+          <div>
+            <label for="food-fiber" class="block text-xs text-gray-500 mb-1">食物繊維 (g)</label>
+            <input id="food-fiber" type="number" min="0" step="0.1" placeholder="0.5" class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400" aria-label="食物繊維">
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="addFood()" class="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2 rounded-lg transition" aria-label="食品を追加">追加</button>
+          <button onclick="saveFavorite()" class="px-4 bg-yellow-400 hover:bg-yellow-500 text-white font-semibold py-2 rounded-lg transition" aria-label="お気に入りに保存">★</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 本日の記録 -->
+    <div id="today-section" class="bg-white rounded-xl shadow p-4 mb-4 hidden">
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="font-semibold text-gray-700">本日の摂取</h2>
+        <button onclick="clearToday()" class="text-xs text-red-400 hover:text-red-600" aria-label="本日の記録をクリア">クリア</button>
+      </div>
+      <div id="today-list" class="space-y-1 mb-4"></div>
+
+      <!-- PFCチャート -->
+      <div class="border-t pt-3">
+        <h3 class="text-sm font-semibold text-gray-600 mb-2">PFCバランス（目標比）</h3>
+        <div class="space-y-2" id="pfc-bars"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 食品比較タブ -->
+  <div id="tab-content-compare" class="hidden">
+    <div class="bg-white rounded-xl shadow p-4 mb-4">
+      <h2 class="font-semibold text-gray-700 mb-3">食品比較（最大3品）</h2>
+      <div id="compare-slots" class="space-y-3">
+        <div class="text-sm text-gray-500">「追加」ボタンから食品を追加して比較できます（最大3品）</div>
+      </div>
+    </div>
+    <div id="compare-table-section" class="bg-white rounded-xl shadow p-4 hidden">
+      <h3 class="text-sm font-semibold text-gray-600 mb-2">比較表</h3>
+      <div class="overflow-x-auto">
+        <table id="compare-table" class="w-full text-xs border-collapse"></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- お気に入りタブ -->
+  <div id="tab-content-favorites" class="hidden">
+    <div class="bg-white rounded-xl shadow p-4">
+      <h2 class="font-semibold text-gray-700 mb-3">お気に入り食品</h2>
+      <div id="favorites-list" class="space-y-2">
+        <div class="text-sm text-gray-400">保存した食品がここに表示されます</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = String(str);
+  return div.innerHTML;
+}
+
+let todayFoods = JSON.parse(localStorage.getItem('nutrition-today') || '[]');
+let favorites = JSON.parse(localStorage.getItem('nutrition-favorites') || '[]');
+let compareItems = JSON.parse(localStorage.getItem('nutrition-compare') || '[]');
+
+function save() {
+  localStorage.setItem('nutrition-today', JSON.stringify(todayFoods));
+  localStorage.setItem('nutrition-favorites', JSON.stringify(favorites));
+  localStorage.setItem('nutrition-compare', JSON.stringify(compareItems));
+}
+
+function getFormValues() {
+  return {
+    id: Date.now(),
+    name: document.getElementById('food-name').value.trim(),
+    cal: parseFloat(document.getElementById('food-cal').value) || 0,
+    serving: parseFloat(document.getElementById('food-serving').value) || 0,
+    protein: parseFloat(document.getElementById('food-protein').value) || 0,
+    fat: parseFloat(document.getElementById('food-fat').value) || 0,
+    carb: parseFloat(document.getElementById('food-carb').value) || 0,
+    fiber: parseFloat(document.getElementById('food-fiber').value) || 0,
+  };
+}
+
+function clearForm() {
+  ['food-name','food-cal','food-serving','food-protein','food-fat','food-carb','food-fiber'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+}
+
+function addFood() {
+  const f = getFormValues();
+  if (!f.name) { alert('食品名を入力してください'); return; }
+  todayFoods.push(f);
+  save();
+  renderToday();
+  updateChart();
+  clearForm();
+}
+
+function saveFavorite() {
+  const f = getFormValues();
+  if (!f.name) { alert('食品名を入力してください'); return; }
+  favorites.push(f);
+  save();
+  renderFavorites();
+  alert('お気に入りに保存しました');
+}
+
+function removeToday(id) {
+  todayFoods = todayFoods.filter(f => f.id !== id);
+  save();
+  renderToday();
+  updateChart();
+}
+
+function renderToday() {
+  const section = document.getElementById('today-section');
+  if (todayFoods.length === 0) { section.classList.add('hidden'); return; }
+  section.classList.remove('hidden');
+  document.getElementById('today-list').innerHTML = todayFoods.map(f =>
+    `<div class="flex justify-between items-center text-xs bg-gray-50 rounded px-2 py-1">
+      <span class="font-medium text-gray-800">${escapeHtml(f.name)}</span>
+      <span class="text-teal-600">${f.cal}kcal</span>
+      <span class="text-gray-500">P:${f.protein}g F:${f.fat}g C:${f.carb}g</span>
+      <button onclick="removeToday(${f.id})" class="text-red-400 hover:text-red-600 ml-1" aria-label="${escapeHtml(f.name)}を削除">✕</button>
+    </div>`
+  ).join('');
+}
+
+function updateChart() {
+  const goalCal = parseFloat(document.getElementById('goal-cal').value) || 2000;
+  const goalP = parseFloat(document.getElementById('goal-protein').value) || 60;
+  const goalF = parseFloat(document.getElementById('goal-fat').value) || 65;
+  const goalC = parseFloat(document.getElementById('goal-carb').value) || 250;
+
+  let totalCal = 0, totalP = 0, totalF = 0, totalC = 0;
+  todayFoods.forEach(f => { totalCal += f.cal; totalP += f.protein; totalF += f.fat; totalC += f.carb; });
+
+  const bars = [
+    { label: 'カロリー', val: totalCal, goal: goalCal, unit: 'kcal', color: 'bg-orange-400' },
+    { label: 'タンパク質', val: totalP, goal: goalP, unit: 'g', color: 'bg-blue-400' },
+    { label: '脂質', val: totalF, goal: goalF, unit: 'g', color: 'bg-yellow-400' },
+    { label: '炭水化物', val: totalC, goal: goalC, unit: 'g', color: 'bg-green-400' },
+  ];
+
+  const container = document.getElementById('pfc-bars');
+  container.innerHTML = bars.map(b => {
+    const pct = Math.min((b.val / b.goal) * 100, 100).toFixed(0);
+    const over = b.val > b.goal;
+    return `<div>
+      <div class="flex justify-between text-xs text-gray-600 mb-1">
+        <span>${escapeHtml(b.label)}</span>
+        <span class="${over ? 'text-red-500 font-semibold' : ''}">${b.val.toFixed(1)} / ${b.goal} ${escapeHtml(b.unit)} (${pct}%)</span>
+      </div>
+      <div class="bg-gray-200 rounded-full h-3 relative">
+        <div class="${b.color} h-3 rounded-full transition-all" style="width:${pct}%"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function clearToday() {
+  if (!confirm('本日の記録をクリアしますか？')) return;
+  todayFoods = [];
+  save();
+  renderToday();
+  updateChart();
+}
+
+function addToCompare(food) {
+  if (compareItems.length >= 3) { alert('比較は最大3品まで'); return; }
+  compareItems.push({...food, id: Date.now()});
+  save();
+  renderCompare();
+}
+
+function removeCompare(id) {
+  compareItems = compareItems.filter(f => f.id !== id);
+  save();
+  renderCompare();
+}
+
+function renderCompare() {
+  const slots = document.getElementById('compare-slots');
+  const tableSection = document.getElementById('compare-table-section');
+  if (compareItems.length === 0) {
+    slots.innerHTML = '<div class="text-sm text-gray-500">「追加」ボタンから食品を追加して比較できます（最大3品）</div>';
+    tableSection.classList.add('hidden');
+    return;
+  }
+  slots.innerHTML = compareItems.map(f =>
+    `<div class="flex justify-between items-center bg-gray-50 rounded px-3 py-2 text-sm">
+      <span class="font-medium">${escapeHtml(f.name)}</span>
+      <span class="text-teal-600">${f.cal}kcal</span>
+      <button onclick="removeCompare(${f.id})" class="text-red-400 hover:text-red-600" aria-label="${escapeHtml(f.name)}を比較から削除">削除</button>
+    </div>`
+  ).join('');
+
+  if (compareItems.length >= 2) {
+    tableSection.classList.remove('hidden');
+    const table = document.getElementById('compare-table');
+    const rows = ['name','cal','protein','fat','carb','fiber'];
+    const labels = { name: '食品名', cal: 'カロリー(kcal)', protein: 'タンパク質(g)', fat: '脂質(g)', carb: '炭水化物(g)', fiber: '食物繊維(g)' };
+    table.innerHTML = rows.map(r =>
+      `<tr class="border-b">
+        <td class="py-1 pr-2 text-gray-500 whitespace-nowrap">${escapeHtml(labels[r])}</td>
+        ${compareItems.map(f => `<td class="py-1 px-2 font-medium text-center">${r === 'name' ? escapeHtml(f[r]) : f[r]}</td>`).join('')}
+      </tr>`
+    ).join('');
+  }
+}
+
+function renderFavorites() {
+  const list = document.getElementById('favorites-list');
+  if (favorites.length === 0) { list.innerHTML = '<div class="text-sm text-gray-400">保存した食品がここに表示されます</div>'; return; }
+  list.innerHTML = favorites.map((f, i) =>
+    `<div class="bg-gray-50 rounded-lg px-3 py-2">
+      <div class="flex justify-between items-center">
+        <span class="font-medium text-sm text-gray-800">${escapeHtml(f.name)}</span>
+        <div class="flex gap-1">
+          <button onclick="loadFavorite(${i})" class="text-xs text-teal-600 border border-teal-300 rounded px-2 py-0.5" aria-label="${escapeHtml(f.name)}を入力に読み込む">入力</button>
+          <button onclick="addFavoriteToCompare(${i})" class="text-xs text-blue-600 border border-blue-300 rounded px-2 py-0.5" aria-label="${escapeHtml(f.name)}を比較に追加">比較</button>
+          <button onclick="removeFavorite(${i})" class="text-xs text-red-400 hover:text-red-600" aria-label="${escapeHtml(f.name)}をお気に入りから削除">削除</button>
+        </div>
+      </div>
+      <div class="text-xs text-gray-500 mt-1">${f.cal}kcal | P:${f.protein}g F:${f.fat}g C:${f.carb}g</div>
+    </div>`
+  ).join('');
+}
+
+function loadFavorite(i) {
+  const f = favorites[i];
+  document.getElementById('food-name').value = f.name;
+  document.getElementById('food-cal').value = f.cal;
+  document.getElementById('food-serving').value = f.serving;
+  document.getElementById('food-protein').value = f.protein;
+  document.getElementById('food-fat').value = f.fat;
+  document.getElementById('food-carb').value = f.carb;
+  document.getElementById('food-fiber').value = f.fiber;
+  showTab('input');
+}
+
+function addFavoriteToCompare(i) {
+  addToCompare(favorites[i]);
+  showTab('compare');
+}
+
+function removeFavorite(i) {
+  favorites.splice(i, 1);
+  save();
+  renderFavorites();
+}
+
+function showTab(tab) {
+  ['input','compare','favorites'].forEach(t => {
+    document.getElementById('tab-content-' + t).classList.toggle('hidden', t !== tab);
+    const btn = document.getElementById('tab-' + t);
+    if (t === tab) {
+      btn.className = 'flex-1 py-2 text-sm font-semibold rounded-lg bg-teal-600 text-white transition';
+      btn.setAttribute('aria-selected', 'true');
+    } else {
+      btn.className = 'flex-1 py-2 text-sm font-semibold rounded-lg bg-gray-200 text-gray-700 transition';
+      btn.setAttribute('aria-selected', 'false');
+    }
+  });
+}
+
+// 初期描画
+renderToday();
+updateChart();
+renderFavorites();
+renderCompare();
+</script>
+</body>
+</html>
